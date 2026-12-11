@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>پولکی | اقتصاد شخصی</title>
+<meta name="robots" content="index,follow">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1220;--card:#1a2332;--line:rgba(148,163,184,.18);--text:#f1f5f9;--muted:#94a3b8;
+  --green:#22c55e;--green2:#16a34a;--blue:#38bdf8;--amber:#fbbf24;--red:#f87171;--purple:#a78bfa;
+  --font:"Vazirmatn",Tahoma,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:var(--font)}
+button,input,textarea,select{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea,select{outline:none}
+.hidden{display:none!important}
+
+#login{min-height:100vh;display:grid;grid-template-columns:1fr 1fr}
+@media(max-width:800px){#login{grid-template-columns:1fr}}
+.login-left{display:flex;align-items:center;justify-content:center;padding:28px 18px;background:#0f172a}
+.login-card{width:min(400px,100%);background:rgba(17,24,39,.95);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.login-card .logo{width:50px;height:50px;border-radius:14px;margin:0 auto 12px;background:linear-gradient(135deg,#22c55e,#16a34a);display:grid;place-items:center;font-weight:800;color:#052e16;font-size:20px}
+.login-card h1{margin:0;text-align:center;font-size:1.45rem}
+.login-card .sub{margin:8px 0 16px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600}
+.field input,.field textarea,.field select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.28)}
+.btn-main{width:100%;padding:13px;border-radius:12px;font-weight:800;margin-top:6px;background:linear-gradient(135deg,var(--green),var(--green2));color:#052e16}
+.login-err{min-height:18px;margin-top:8px;text-align:center;font-size:12px;color:var(--red)}
+.login-right{display:flex;align-items:center;justify-content:center;padding:32px;background:linear-gradient(145deg,#14532d,#15803d);text-align:center}
+.login-right h2{margin:0 0 10px;font-size:1.6rem;color:#fff}
+.login-right p{margin:0;color:rgba(255,255,255,.9);line-height:1.8;font-size:14px}
+
+#welcome{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:#020617}
+#welcome.show{display:flex}
+.welcome-text{font-size:clamp(1.5rem,6vw,2.6rem);font-weight:800;background:linear-gradient(135deg,#4ade80,#86efac);-webkit-background-clip:text;background-clip:text;color:transparent;animation:wel .9s ease forwards}
+@keyframes wel{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+
+#app{display:none;min-height:100vh;padding-bottom:96px}
+#app.show{display:block}
+.topbar{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(11,18,32,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{font-weight:800;display:flex;gap:8px;align-items:center}
+.brand i{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#22c55e,#16a34a);display:grid;place-items:center;color:#052e16;font-style:normal}
+
+.balances{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px}
+.bal-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.bal-card .l{font-size:12px;color:var(--muted);margin-bottom:6px}
+.bal-card .v{font-size:1.25rem;font-weight:800}
+.bal-card.card .v{color:#86efac}
+.bal-card.bank .v{color:#93c5fd}
+.bal-total{grid-column:1/-1;text-align:center;font-size:13px;color:var(--muted)}
+
+.panel{padding:0 14px 20px}
+.panel h2{margin:0 0 12px;font-size:1.05rem}
+.tabs{display:flex;gap:6px;overflow:auto;padding:0 14px 10px}
+.tabs button{flex:0 0 auto;padding:8px 12px;border-radius:999px;border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--muted)}
+.tabs button.active{background:rgba(34,197,94,.15);color:#4ade80;border-color:rgba(34,197,94,.35)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.item .cat{font-size:10px;color:var(--muted)}
+.item .name{font-weight:700;font-size:13px;line-height:1.4}
+.item .price{color:var(--amber);font-weight:800;font-size:13px}
+.item button{margin-top:auto;padding:8px;border-radius:10px;background:rgba(34,197,94,.15);color:#4ade80;font-weight:700;font-size:12px}
+
+.rx-item,.ad-item,.asset-item,.job-item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.rx-item .row,.ad-item .row{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.type{font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px}
+.type.in{background:rgba(34,197,94,.15);color:#4ade80}
+.type.out{background:rgba(248,113,113,.15);color:#fca5a5}
+.meta{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6}
+.loss{color:#fca5a5;font-size:12px}
+.gain{color:#4ade80;font-size:12px}
+
+.bottom{position:fixed;bottom:0;left:0;right:0;z-index:40;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:rgba(15,23,42,.96);border-top:1px solid var(--line)}
+.bottom button{padding:8px 2px;border-radius:10px;font-size:10px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+.bottom button.active{color:#4ade80;background:rgba(34,197,94,.1)}
+.bottom .ic{font-size:15px}
+
+.sheet-bg{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);padding:12px}
+.sheet-bg.open{display:flex}
+.sheet{width:min(460px,100%);max-height:88vh;overflow:auto;border-radius:20px;background:linear-gradient(180deg,#1a2332,#111827);border:1px solid var(--line);padding:18px}
+.sheet h3{margin:0 0 8px}
+.hint{font-size:12px;color:var(--muted);line-height:1.7;margin:0 0 12px}
+.persian-amount{margin:4px 0 10px;padding:10px;border-radius:10px;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2);font-size:13px;color:#86efac}
+.btn-green{width:100%;padding:13px;border-radius:12px;font-weight:800;background:linear-gradient(135deg,var(--green),var(--green2));color:#052e16;margin-top:6px}
+.btn-ghost{width:100%;padding:11px;border-radius:12px;margin-top:8px;border:1px solid var(--line);color:var(--muted);font-weight:600}
+.recipient-box{display:none;margin-bottom:10px;padding:10px;border-radius:12px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.25)}
+.recipient-box.show{display:block}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#14532d;color:#86efac;padding:11px 16px;border-radius:12px;font-size:12px;font-weight:600;border:1px solid rgba(34,197,94,.35);opacity:0;transition:.3s;z-index:80;max-width:92%;text-align:center;pointer-events:none}
+.toast.show{opacity:1}
+.empty{text-align:center;color:var(--muted);padding:28px 12px;font-size:13px}
+.job-active{background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.3);border-radius:14px;padding:12px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div id="login">
+  <div class="login-left">
+    <div class="login-card">
+      <div class="logo">پ</div>
+      <h1>پولکی</h1>
+      <p class="sub">اقتصاد شخصی فان — پس‌انداز کن، کار کن، بخر و بفروش</p>
+      <div class="field"><label>نام</label><input id="regName" maxlength="40" placeholder="مثلاً علی"></div>
+      <div class="field"><label>ایمیل</label><input id="regEmail" type="email" placeholder="name@email.com"></div>
+      <button class="btn-main" id="btnEnter" type="button">ورود به پولکی</button>
+      <div class="login-err" id="loginErr"></div>
+    </div>
+  </div>
+  <div class="login-right">
+    <div>
+      <div style="font-size:42px;margin-bottom:12px">💰</div>
+      <h2>پس‌انداز کن<br>پولتو الکی خرج نکن</h2>
+      <p>کارت و بانک جدا · فروشگاه · سرمایه · دیوار · شغل</p>
+    </div>
+  </div>
+</div>
+<div id="welcome"><div class="welcome-text">به پولکی خوش آمدی</div></div>
+
+<div id="app">
+  <div class="topbar">
+    <div class="brand"><i>پ</i> پولکی</div>
+    <div style="font-size:12px;color:var(--muted)">سلام، <b id="userName" style="color:var(--text)">—</b></div>
+  </div>
+  <div class="balances">
+    <div class="bal-card card"><div class="l">پول کارت (واریزی دیگران)</div><div class="v" id="balCard">۰</div></div>
+    <div class="bal-card bank"><div class="l">پول بانکی (کار و درآمد)</div><div class="v" id="balBank">۰</div></div>
+    <div class="bal-total">جمع کل: <b id="balTotal">۰</b> تومان · کارت شما: <span id="myCard" style="color:var(--amber)">—</span></div>
+  </div>
+
+  <div class="tabs" id="mainTabs">
+    <button data-panel="rx" class="active">قبض</button>
+    <button data-panel="shop">فروشگاه</button>
+    <button data-panel="assets">سرمایه</button>
+    <button data-panel="divar">دیوار</button>
+    <button data-panel="jobs">کار کردن</button>
+  </div>
+
+  <div class="panel" id="panel-rx">
+    <h2>قبض‌ها (فقط انتقال نفر به نفر)</h2>
+    <div id="rxList"></div>
+  </div>
+  <div class="panel hidden" id="panel-shop">
+    <h2>فروشگاه</h2>
+    <div class="tabs" id="shopCats"></div>
+    <div class="grid" id="shopGrid"></div>
+  </div>
+  <div class="panel hidden" id="panel-assets">
+    <h2>سرمایه‌ها · ارزش تقریبی: <span id="assetsTotal" style="color:var(--amber)">۰</span> ت</h2>
+    <div id="assetsList"></div>
+  </div>
+  <div class="panel hidden" id="panel-divar">
+    <h2>دیوار</h2>
+    <p class="hint">آگهی‌ها با قیمت اصلی و میزان سود/زیان نسبت به خرید اولیه فروشنده</p>
+    <div id="adsList"></div>
+  </div>
+  <div class="panel hidden" id="panel-jobs">
+    <h2>کار کردن</h2>
+    <div id="jobActive"></div>
+    <div id="jobsList"></div>
+  </div>
+
+  <nav class="bottom">
+    <button type="button" data-nav="rx" class="active"><span class="ic">🧾</span>قبض</button>
+    <button type="button" data-nav="shop"><span class="ic">🛒</span>فروشگاه</button>
+    <button type="button" data-nav="assets"><span class="ic">💎</span>سرمایه</button>
+    <button type="button" data-nav="divar"><span class="ic">📋</span>دیوار</button>
+    <button type="button" data-nav="jobs"><span class="ic">🧰</span>کار</button>
+    <button type="button" id="navMore"><span class="ic">➕</span>بیشتر</button>
+  </nav>
+</div>
+
+<div class="sheet-bg" id="moreSheet">
+  <div class="sheet">
+    <h3>عملیات پول</h3>
+    <button class="btn-green" id="openRecv" type="button">📥 دریافت به کارت</button>
+    <button class="btn-green" id="openPay" type="button" style="margin-top:8px;background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff">💸 پرداخت به دیگران</button>
+    <button class="btn-ghost" data-close="moreSheet" type="button">بستن</button>
+  </div>
+</div>
+
+<div class="sheet-bg" id="recvSheet">
+  <div class="sheet">
+    <h3>دریافت به کارت</h3>
+    <p class="hint">هوش مصنوعی مبلغ و دلیل را بررسی می‌کند. پول دریافتی فقط به «کارت» می‌رود و قبض ثبت می‌شود.</p>
+    <div class="field"><label>مبلغ (تومان)</label><input id="recvAmount" inputmode="numeric"></div>
+    <div class="persian-amount" id="recvPersian">مبلغ را وارد کنید</div>
+    <div class="field"><label>دلیل</label><textarea id="recvReason" maxlength="200" placeholder="حقوق، هدیه، فروش ماشین..."></textarea></div>
+    <button class="btn-green" id="btnRecv" type="button">دریافت</button>
+    <button class="btn-ghost" data-close="recvSheet" type="button">انصراف</button>
+  </div>
+</div>
+
+<div class="sheet-bg" id="paySheet">
+  <div class="sheet">
+    <h3>پرداخت از کارت</h3>
+    <p class="hint">سقف روزانه بدون شبا: ۵۰ میلیون تومان. بیشتر از آن نیاز به شبا دارد. فقط از موجودی کارت کم می‌شود.</p>
+    <div class="field"><label>کارت گیرنده</label><input id="payCard" inputmode="numeric" maxlength="19"></div>
+    <div class="recipient-box" id="payRecipient"><div id="payName" style="font-weight:800;color:var(--blue)"></div><div id="payCardShow" class="meta"></div></div>
+    <div class="field"><label>مبلغ</label><input id="payAmount" inputmode="numeric"></div>
+    <div class="persian-amount" id="payPersian">مبلغ را وارد کنید</div>
+    <div class="field"><label>دلیل</label><textarea id="payReason" maxlength="200"></textarea></div>
+    <div class="field hidden" id="shabaField"><label>شبا (برای بیش از سقف روزانه)</label><input id="payShaba" placeholder="IR۰۰... حداقل ۲۴ رقم"></div>
+    <button class="btn-green" id="btnPay" type="button">ارسال</button>
+    <button class="btn-ghost" data-close="paySheet" type="button">انصراف</button>
+  </div>
+</div>
+
+<div class="sheet-bg" id="buySheet">
+  <div class="sheet">
+    <h3 id="buyTitle">خرید</h3>
+    <p class="hint" id="buyHint"></p>
+    <div class="field"><label>پرداخت از</label>
+      <select id="buyFrom"><option value="card">کارت</option><option value="bank">بانک (درآمد کار)</option></select>
+    </div>
+    <button class="btn-green" id="btnBuy" type="button">تأیید خرید</button>
+    <button class="btn-ghost" data-close="buySheet" type="button">انصراف</button>
+  </div>
+</div>
+
+<div class="sheet-bg" id="sellSheet">
+  <div class="sheet">
+    <h3>ثبت آگهی در دیوار</h3>
+    <p class="hint">قیمت دلخواه بگذار. خریدار قیمت اصلی خرید و میزان سود/زیان را می‌بیند.</p>
+    <div class="field"><label>قیمت فروش (تومان)</label><input id="sellPrice" inputmode="numeric"></div>
+    <div class="field"><label>توضیح</label><textarea id="sellDesc" maxlength="300"></textarea></div>
+    <button class="btn-green" id="btnSell" type="button">ثبت آگهی</button>
+    <button class="btn-ghost" data-close="sellSheet" type="button">انصراف</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var SB_URL='https://pbwvjcfdxuirdgzqhscb.supabase.co';
+var SB_KEY='sb_publishable_9fastc6I3YWMAD2VTL0oig_mpGT9kH6';
+
+var ONES=['','یک','دو','سه','چهار','پنج','شش','هفت','هشت','نه','ده','یازده','دوازده','سیزده','چهارده','پانزده','شانزده','هفده','هجده','نوزده'];
+var TENS=['','','بیست','سی','چهل','پنجاه','شصت','هفتاد','هشتاد','نود'];
+var HUNDS=['','صد','دویست','سیصد','چهارصد','پانصد','ششصد','هفتصد','هشتصد','نهصد'];
+function three(n){n=n%1000;if(!n)return '';var h=Math.floor(n/100),t=Math.floor((n%100)/10),o=n%10,p=[];if(h)p.push(HUNDS[h]);if(t===1)p.push(ONES[10+o]);else{if(t)p.push(TENS[t]);if(o)p.push(ONES[o]);}return p.join(' و ');}
+function numFa(n){n=Math.floor(Math.abs(+n||0));if(!n)return 'صفر تومان';var s=['','هزار','میلیون','میلیارد','تریلیون'],p=[],i=0;while(n>0&&i<s.length){var c=n%1000;if(c)p.unshift(three(c)+(s[i]?' '+s[i]:''));n=Math.floor(n/1000);i++;}return p.join(' و ')+' تومان';}
+function fmt(n){return String(Math.floor(+n||0)).replace(/\B(?=(\d{3})+(?!\d))/g,'٬');}
+function dig(s){return String(s||'').replace(/\D/g,'');}
+function fmtCard(d){d=dig(d).slice(0,16);return d.replace(/(\d{4})(?=\d)/g,'$1-');}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2800);}
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
+function faDate(iso){try{return new Date(iso).toLocaleString('fa-IR',{dateStyle:'medium',timeStyle:'short'});}catch(e){return iso;}}
+
+/* ارزش فعلی با تورم/استهلاک ساده سمت کلاینت */
+function currentValue(asset){
+  var base=+asset.base_price||+asset.buy_price||0;
+  var days=Math.max(0,(Date.now()-new Date(asset.purchased_at).getTime())/(864e5));
+  var cat=asset.category||'';
+  var rate=0.00015; // تورم ملایم روزانه
+  if(cat==='ماشین') rate=-0.0004;
+  if(cat==='خانه') rate=0.00035;
+  if(cat==='کالای دیجیتال') rate=-0.0008;
+  if(cat==='سوپرمارکت') rate=-0.01;
+  return Math.max(1000, Math.round(base*Math.pow(1+rate, days)));
+}
+
+var SHOP={
+  'ماشین ایرانی':[
+    {k:'pride',n:'پراید ۱۵۱',p:280000000},
+    {k:'peugeot206',n:'پژو ۲۰۶ تیپ ۲',p:520000000},
+    {k:'samand',n:'سمند EF7',p:480000000},
+    {k:'dena',n:'دنا پلاس',p:720000000},
+    {k:'runna',n:'رانا پلاس',p:580000000},
+    {k:'tara',n:'تارا دستی',p:690000000},
+    {k:'quick',n:'کوییک R',p:350000000},
+    {k:'shahin',n:'شاهین G',p:610000000}
+  ],
+  'ماشین چینی':[
+    {k:'tiggo7',n:'چری تیگو ۷',p:1450000000},
+    {k:'tiggo8',n:'چری تیگو ۸ پرو',p:1850000000},
+    {k:'haval',n:'هاوال H6',p:1650000000},
+    {k:'jac',n:'جک S5',p:980000000},
+    {k:'mvmx22',n:'ام‌وی‌ام X22',p:720000000},
+    {k:'fownix',n:'فونیکس FX',p:1550000000}
+  ],
+  'ماشین آلمانی':[
+    {k:'bmw320',n:'بی‌ام‌و 320i',p:4500000000},
+    {k:'c200',n:'بنز C200',p:5200000000},
+    {k:'audi_a4',n:'آئودی A4',p:4100000000},
+    {k:'golf',n:'فولکس‌واگن گلف',p:2800000000}
+  ],
+  'خانه':[
+    {k:'apt50',n:'آپارتمان ۵۰ متری',p:3500000000},
+    {k:'apt80',n:'آپارتمان ۸۰ متری',p:5200000000},
+    {k:'apt120',n:'آپارتمان ۱۲۰ متری',p:7800000000},
+    {k:'villa',n:'ویلایی ۲۰۰ متری',p:15000000000}
+  ],
+  'سوپرمارکت':[
+    {k:'milk',n:'شیر ۱ لیتری',p:45000},
+    {k:'bread',n:'نان سنگک',p:15000},
+    {k:'rice',n:'برنج ۱۰ کیلویی',p:850000},
+    {k:'oil',n:'روغن ۱.۸',p:120000},
+    {k:'egg',n:'تخم‌مرغ ۳۰تایی',p:180000},
+    {k:'chicken',n:'مرغ ۲ کیلویی',p:280000}
+  ],
+  'کالای دیجیتال':[
+    {k:'iphone',n:'آیفون ۱۳',p:42000000},
+    {k:'s23',n:'گلکسی S23',p:38000000},
+    {k:'laptop',n:'لپ‌تاپ میان‌رده',p:28000000},
+    {k:'tv',n:'تلویزیون ۵۵',p:22000000},
+    {k:'motor',n:'موتور ۱۲۵',p:85000000}
+  ]
+};
+
+var JOBS=[
+  {k:'taxi',n:'تاکسی‌رانی',rate:100000,needCat:'ماشین',needHint:'نیاز به یک ماشین'},
+  {k:'delivery',n:'پیک موتوری',rate:70000,needKey:'motor',needHint:'نیاز به موتور ۱۲۵'},
+  {k:'race',n:'مسابقه خیابانی',rate:200000,needCat:'ماشین',needHint:'نیاز به ماشین (ترجیحاً قوی)'},
+  {k:'shop',n:'فروشندگی',rate:50000,needMinBank:5000000,needHint:'حداقل ۵ میلیون پول بانکی'},
+  {k:'office',n:'کارمند اداری',rate:40000,needHint:'بدون نیاز خاص'},
+  {k:'driver',n:'راننده اسنپ',rate:90000,needCat:'ماشین',needHint:'نیاز به ماشین'},
+  {k:'chef',n:'آشپزی',rate:60000,needHint:'بدون نیاز خاص'},
+  {k:'stream',n:'استریمر',rate:55000,needHint:'بدون نیاز خاص'},
+  {k:'builder',n:'کار ساختمانی',rate:75000,needHint:'بدون نیاز خاص'},
+  {k:'teacher',n:'تدریس خصوصی',rate:65000,needHint:'بدون نیاز خاص'}
+];
+
+function headers(){return {'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','Prefer':'return=representation'};}
+async function rpc(name,args){
+  var res=await fetch(SB_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:headers(),body:JSON.stringify(args||{})});
+  var text=await res.text(); var data;
+  try{data=text?JSON.parse(text):null;}catch(e){data={ok:false,error:text||('HTTP '+res.status)};}
+  if(!res.ok&&data&&!data.error) data={ok:false,error:data.message||data.hint||('خطا '+res.status)};
+  return data;
+}
+function sessionGet(){try{return JSON.parse(localStorage.getItem('polki_sid')||'null');}catch(e){return null;}}
+function sessionSet(u){if(u)localStorage.setItem('polki_sid',JSON.stringify({id:u.id,name:u.name,email:u.email,card:u.card}));else localStorage.removeItem('polki_sid');}
+
+var user=null, assetsCache=[], sellAssetId=null, buyItem=null;
+
+function showMoney(u){
+  user=u;
+  document.getElementById('userName').textContent=u.name;
+  document.getElementById('myCard').textContent=fmtCard(u.card);
+  document.getElementById('balCard').textContent=fmt(u.balance_card);
+  document.getElementById('balBank').textContent=fmt(u.balance_bank);
+  document.getElementById('balTotal').textContent=fmt((+u.balance_card||0)+(+u.balance_bank||0));
+}
+
+function openSheet(id){document.getElementById(id).classList.add('open');}
+function closeSheet(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('[data-close]').forEach(function(b){b.onclick=function(){closeSheet(b.getAttribute('data-close'));};});
+
+function showPanel(name){
+  ['rx','shop','assets','divar','jobs'].forEach(function(p){
+    document.getElementById('panel-'+p).classList.toggle('hidden', p!==name);
+  });
+  document.querySelectorAll('#mainTabs button').forEach(function(b){b.classList.toggle('active', b.getAttribute('data-panel')===name);});
+  document.querySelectorAll('.bottom button[data-nav]').forEach(function(b){b.classList.toggle('active', b.getAttribute('data-nav')===name);});
+  if(name==='rx') loadRx();
+  if(name==='shop') renderShop();
+  if(name==='assets') loadAssets();
+  if(name==='divar') loadAds();
+  if(name==='jobs') loadJobs();
+}
+document.querySelectorAll('#mainTabs button').forEach(function(b){b.onclick=function(){showPanel(b.getAttribute('data-panel'));};});
+document.querySelectorAll('.bottom button[data-nav]').forEach(function(b){b.onclick=function(){showPanel(b.getAttribute('data-nav'));};});
+document.getElementById('navMore').onclick=function(){openSheet('moreSheet');};
+document.getElementById('openRecv').onclick=function(){closeSheet('moreSheet');document.getElementById('recvAmount').value='';document.getElementById('recvReason').value='';document.getElementById('recvPersian').textContent='مبلغ را وارد کنید';openSheet('recvSheet');};
+document.getElementById('openPay').onclick=function(){closeSheet('moreSheet');document.getElementById('payCard').value='';document.getElementById('payAmount').value='';document.getElementById('payReason').value='';document.getElementById('payShaba').value='';document.getElementById('shabaField').classList.add('hidden');document.getElementById('payRecipient').classList.remove('show');document.getElementById('payPersian').textContent='مبلغ را وارد کنید';openSheet('paySheet');};
+
+document.getElementById('recvAmount').oninput=function(){var n=dig(this.value);this.value=n;var v=+n||0;document.getElementById('recvPersian').textContent=v?numFa(v):'مبلغ را وارد کنید';};
+document.getElementById('payAmount').oninput=function(){var n=dig(this.value);this.value=n;var v=+n||0;document.getElementById('payPersian').textContent=v?numFa(v):'مبلغ را وارد کنید';};
+document.getElementById('payCard').oninput=async function(){
+  var d=dig(this.value).slice(0,16);this.value=fmtCard(d);
+  var box=document.getElementById('payRecipient');
+  if(d.length!==16){box.classList.remove('show');return;}
+  var data=await rpc('polki_lookup_card',{p_card:d});
+  document.getElementById('payName').textContent=(data&&data.ok)?data.name:'کاربری پیدا نشد';
+  document.getElementById('payCardShow').textContent=fmtCard(d);
+  box.classList.add('show');
+};
+
+async function loadRx(){
+  if(!user) return;
+  var data=await rpc('polki_receipts',{p_user_id:user.id,p_limit:50});
+  var list=Array.isArray(data)?data:[];
+  var box=document.getElementById('rxList');
+  if(!list.length){box.innerHTML='<div class="empty">قبضی نیست. فقط واریز/برداشت نفر به نفر اینجا می‌آید.</div>';return;}
+  box.innerHTML=list.map(function(r){
+    var inn=r.type==='in';
+    return '<div class="rx-item"><div class="row"><span class="type '+(inn?'in':'out')+'">'+(inn?'واریز':'برداشت')+'</span><b style="color:'+(inn?'#4ade80':'#fca5a5')+'">'+(inn?'+':'-')+fmt(r.amount)+'</b></div><div class="meta">'+faDate(r.created_at)+(r.peer?' · '+esc(r.peer):'')+'</div>'+(r.reason?'<div class="meta">'+esc(r.reason)+'</div>':'')+'</div>';
+  }).join('');
+}
+
+function renderShop(){
+  var cats=Object.keys(SHOP);
+  var catBox=document.getElementById('shopCats');
+  if(!catBox.dataset.ready){
+    catBox.innerHTML=cats.map(function(c,i){return '<button type="button" data-cat="'+c+'" class="'+(i===0?'active':'')+'">'+c+'</button>';}).join('');
+    catBox.dataset.ready='1';
+    catBox.onclick=function(e){
+      var b=e.target.closest('button'); if(!b) return;
+      catBox.querySelectorAll('button').forEach(function(x){x.classList.remove('active');});
+      b.classList.add('active');
+      drawShop(b.getAttribute('data-cat'));
+    };
+  }
+  var active=catBox.querySelector('button.active');
+  drawShop(active?active.getAttribute('data-cat'):cats[0]);
+}
+function drawShop(cat){
+  var grid=document.getElementById('shopGrid');
+  grid.innerHTML=(SHOP[cat]||[]).map(function(it){
+    return '<div class="item"><div class="cat">'+esc(cat)+'</div><div class="name">'+esc(it.n)+'</div><div class="price">'+fmt(it.p)+' ت</div><button type="button" data-buy="'+esc(cat)+'|'+it.k+'|'+esc(it.n)+'|'+it.p+'">خرید</button></div>';
+  }).join('');
+  grid.querySelectorAll('[data-buy]').forEach(function(btn){
+    btn.onclick=function(){
+      var p=btn.getAttribute('data-buy').split('|');
+      buyItem={category:p[0],k:p[1],n:p[2],p:+p[3]};
+      document.getElementById('buyTitle').textContent='خرید '+buyItem.n;
+      document.getElementById('buyHint').textContent='قیمت: '+fmt(buyItem.p)+' تومان';
+      openSheet('buySheet');
+    };
+  });
+}
+
+document.getElementById('btnBuy').onclick=async function(){
+  if(!user||!buyItem) return;
+  var from=document.getElementById('buyFrom').value;
+  var btn=this; btn.disabled=true;
+  try{
+    var data=await rpc('polki_buy',{p_user_id:user.id,p_item_key:buyItem.k,p_name:buyItem.n,p_category:buyItem.category,p_price:buyItem.p,p_pay_from:from});
+    if(!data||!data.ok){toast((data&&data.error)||'خطا');return;}
+    user.balance_card=data.balance_card; user.balance_bank=data.balance_bank; showMoney(user);
+    closeSheet('buySheet'); toast('خرید انجام شد'); loadAssets();
+  }catch(e){toast('خطای شبکه');}
+  finally{btn.disabled=false;}
+};
+
+async function loadAssets(){
+  if(!user) return;
+  var data=await rpc('polki_assets',{p_user_id:user.id});
+  assetsCache=Array.isArray(data)?data:[];
+  var total=0;
+  assetsCache.forEach(function(a){total+=currentValue(a);});
+  document.getElementById('assetsTotal').textContent=fmt(total);
+  var box=document.getElementById('assetsList');
+  if(!assetsCache.length){box.innerHTML='<div class="empty">هنوز سرمایه‌ای نداری. از فروشگاه بخر.</div>';return;}
+  box.innerHTML=assetsCache.map(function(a){
+    var cur=currentValue(a);
+    var diff=cur-(+a.buy_price||0);
+    return '<div class="asset-item"><div class="row"><b>'+esc(a.name)+'</b><span class="type">'+esc(a.category)+'</span></div><div class="meta">خرید: '+fmt(a.buy_price)+' · الان: <b style="color:var(--amber)">'+fmt(cur)+'</b></div><div class="'+(diff>=0?'gain':'loss')+'">'+(diff>=0?'▲':'▼')+' '+fmt(Math.abs(diff))+' نسبت به خرید</div><button class="btn-green" style="margin-top:8px" type="button" data-sell="'+a.id+'">فروش در دیوار</button></div>';
+  }).join('');
+  box.querySelectorAll('[data-sell]').forEach(function(b){
+    b.onclick=function(){sellAssetId=+b.getAttribute('data-sell');document.getElementById('sellPrice').value='';document.getElementById('sellDesc').value='';openSheet('sellSheet');};
+  });
+}
+
+document.getElementById('btnSell').onclick=async function(){
+  if(!user||!sellAssetId) return;
+  var price=+dig(document.getElementById('sellPrice').value)||0;
+  var desc=document.getElementById('sellDesc').value.trim();
+  if(price<=0){toast('قیمت وارد کن');return;}
+  var btn=this; btn.disabled=true;
+  try{
+    var data=await rpc('polki_post_ad',{p_user_id:user.id,p_asset_id:sellAssetId,p_price:price,p_description:desc});
+    if(!data||!data.ok){toast((data&&data.error)||'خطا');return;}
+    closeSheet('sellSheet'); toast('آگهی ثبت شد'); showPanel('divar');
+  }catch(e){toast('خطای شبکه');}
+  finally{btn.disabled=false;}
+};
+
+async function loadAds(){
+  var data=await rpc('polki_list_ads',{});
+  var list=Array.isArray(data)?data:[];
+  var box=document.getElementById('adsList');
+  if(!list.length){box.innerHTML='<div class="empty">آگهی‌ای نیست.</div>';return;}
+  box.innerHTML=list.map(function(a){
+    var diff=a.price-a.original_price;
+    var lossTxt=diff>0?('فروشنده +'+fmt(diff)+' سود گذاشته'):('فروشنده '+fmt(Math.abs(diff))+' زیان می‌دهد');
+    return '<div class="ad-item"><div class="row"><b>'+esc(a.title)+'</b><span style="color:var(--amber);font-weight:800">'+fmt(a.price)+' ت</span></div><div class="meta">فروشنده: '+esc(a.seller_name)+' · '+esc(a.category)+'</div><div class="meta">قیمت اصلی خرید فروشنده: '+fmt(a.original_price)+'</div><div class="'+(diff>0?'loss':'gain')+'">'+lossTxt+'</div>'+(a.description?'<div class="meta">'+esc(a.description)+'</div>':'')+(user&&a.seller_id!==user.id?'<button class="btn-green" style="margin-top:8px" type="button" data-ad="'+a.id+'">خرید این آگهی</button>':'<div class="meta">آگهی شما</div>')+'</div>';
+  }).join('');
+  box.querySelectorAll('[data-ad]').forEach(function(b){
+    b.onclick=async function(){
+      var from=confirm('پرداخت از کارت؟\nOK = کارت | Cancel = بانک')?'card':'bank';
+      var data=await rpc('polki_buy_ad',{p_buyer_id:user.id,p_ad_id:+b.getAttribute('data-ad'),p_pay_from:from});
+      if(!data||!data.ok){toast((data&&data.error)||'خطا');return;}
+      user.balance_card=data.balance_card;user.balance_bank=data.balance_bank;showMoney(user);
+      toast('خرید از دیوار انجام شد'); loadAds(); loadAssets(); loadRx();
+    };
+  });
+}
+
+async function loadJobs(){
+  if(!user) return;
+  await rpc('polki_job_tick',{p_user_id:user.id}).then(function(d){
+    if(d&&d.ok&&d.balance_bank!=null){user.balance_bank=d.balance_bank;if(d.balance_card!=null)user.balance_card=d.balance_card;showMoney(user);}
+  });
+  var act=await rpc('polki_active_job',{p_user_id:user.id});
+  var boxA=document.getElementById('jobActive');
+  if(act&&act.active){
+    boxA.innerHTML='<div class="job-active"><b>شغل فعال: '+esc(act.job_name)+'</b><div class="meta">نرخ: '+fmt(act.rate)+' تومان / دقیقه · درآمد به حساب بانکی می‌رود (بدون قبض)</div><button class="btn-green" style="margin-top:8px" type="button" id="btnStopJob">توقف و تسویه</button></div>';
+    document.getElementById('btnStopJob').onclick=async function(){
+      var d=await rpc('polki_stop_job',{p_user_id:user.id});
+      if(!d||!d.ok){toast((d&&d.error)||'خطا');return;}
+      user.balance_bank=d.balance_bank;user.balance_card=d.balance_card;showMoney(user);
+      toast('تسویه: '+fmt(d.earned)+' تومان بابت '+d.minutes+' دقیقه'); loadJobs();
+    };
+  } else boxA.innerHTML='';
+
+  if(!assetsCache.length) await loadAssets();
+  var box=document.getElementById('jobsList');
+  box.innerHTML=JOBS.map(function(j){
+    return '<div class="job-item"><b>'+esc(j.n)+'</b><div class="meta">'+fmt(j.rate)+' تومان در دقیقه · '+esc(j.needHint)+'</div><button class="btn-green" style="margin-top:8px" type="button" data-job="'+j.k+'">شروع کار</button></div>';
+  }).join('');
+  box.querySelectorAll('[data-job]').forEach(function(b){
+    b.onclick=async function(){
+      var j=JOBS.find(function(x){return x.k===b.getAttribute('data-job');});
+      if(!j) return;
+      var assetId=null;
+      if(j.needCat){
+        var a=assetsCache.find(function(x){return x.category.indexOf('ماشین')===0||x.category===j.needCat;});
+        if(j.needCat==='ماشین') a=assetsCache.find(function(x){return /ماشین/.test(x.category);});
+        if(!a){toast('وسیله لازم را نداری');return;}
+        assetId=a.id;
+      }
+      if(j.needKey){
+        var a2=assetsCache.find(function(x){return x.item_key===j.needKey;});
+        if(!a2){toast('موتور لازم را نداری');return;}
+        assetId=a2.id;
+      }
+      if(j.needMinBank && (+user.balance_bank||0)<j.needMinBank){toast('پول بانکی کافی نیست');return;}
+      var d=await rpc('polki_start_job',{p_user_id:user.id,p_job_key:j.k,p_job_name:j.n,p_rate:j.rate,p_asset_id:assetId});
+      if(!d||!d.ok){toast((d&&d.error)||'خطا');return;}
+      toast('شغل شروع شد'); loadJobs();
+    };
+  });
+}
+
+document.getElementById('btnRecv').onclick=async function(){
+  if(!user) return;
+  var amount=+dig(document.getElementById('recvAmount').value)||0;
+  var reason=document.getElementById('recvReason').value.trim();
+  if(amount<=0){toast('مبلغ وارد کن');return;}
+  if(!reason){toast('دلیل بنویس');return;}
+  var btn=this; btn.disabled=true;
+  try{
+    var data=await rpc('polki_receive',{p_user_id:user.id,p_amount:amount,p_reason:reason});
+    if(!data||!data.ok){toast((data&&data.error)||'رد شد');return;}
+    user.balance_card=data.balance_card;user.balance_bank=data.balance_bank;showMoney(user);
+    closeSheet('recvSheet'); toast('واریز به کارت انجام شد'); loadRx();
+  }catch(e){toast('خطای شبکه');}
+  finally{btn.disabled=false;}
+};
+
+document.getElementById('btnPay').onclick=async function(){
+  if(!user) return;
+  var card=dig(document.getElementById('payCard').value);
+  var amount=+dig(document.getElementById('payAmount').value)||0;
+  var reason=document.getElementById('payReason').value.trim();
+  var shaba=document.getElementById('payShaba').value.trim();
+  if(card.length!==16){toast('کارت ۱۶ رقمی');return;}
+  if(amount<=0){toast('مبلغ');return;}
+  if(!reason){toast('دلیل');return;}
+  var btn=this; btn.disabled=true;
+  try{
+    var payload={p_from_id:user.id,p_to_card:card,p_amount:amount,p_reason:reason};
+    if(shaba) payload.p_shaba=shaba;
+    var data=await rpc('polki_pay',payload);
+    if(data&&data.need_shaba){
+      document.getElementById('shabaField').classList.remove('hidden');
+      toast(data.error||'نیاز به شبا');
+      return;
+    }
+    if(!data||!data.ok){toast((data&&data.error)||'خطا');return;}
+    user.balance_card=data.balance_card;user.balance_bank=data.balance_bank;showMoney(user);
+    closeSheet('paySheet'); toast('پرداخت به '+(data.to_name||'گیرنده')+' انجام شد'); loadRx();
+  }catch(e){toast('خطای شبکه');}
+  finally{btn.disabled=false;}
+};
+
+document.getElementById('btnEnter').onclick=async function(){
+  var name=document.getElementById('regName').value.trim();
+  var email=document.getElementById('regEmail').value.trim().toLowerCase();
+  var err=document.getElementById('loginErr'); err.textContent='';
+  if(name.length<2){err.textContent='نام معتبر';return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent='ایمیل معتبر';return;}
+  this.disabled=true;
+  try{
+    var data=await rpc('polki_login',{p_name:name,p_email:email});
+    if(!data||!data.ok){err.textContent=(data&&data.error)||'خطا';return;}
+    sessionSet(data.user); showMoney(data.user);
+    document.getElementById('login').classList.add('hidden');
+    document.getElementById('welcome').classList.add('show');
+    setTimeout(function(){
+      document.getElementById('welcome').classList.remove('show');
+      document.getElementById('app').classList.add('show');
+      showPanel('rx');
+    },2000);
+  }catch(e){err.textContent='اتصال برقرار نشد';}
+  finally{this.disabled=false;}
+};
+
+(async function(){
+  var s=sessionGet(); if(!s||!s.id) return;
+  try{
+    var data=await rpc('polki_me',{p_user_id:s.id});
+    if(data&&data.ok&&data.user){
+      document.getElementById('login').classList.add('hidden');
+      document.getElementById('app').classList.add('show');
+      showMoney(data.user); sessionSet(data.user); showPanel('rx');
+    }
+  }catch(e){}
+})();
+
+setInterval(async function(){
+  if(!user) return;
+  try{
+    var d=await rpc('polki_job_tick',{p_user_id:user.id});
+    if(d&&d.ok&&d.earned_now>0){
+      user.balance_bank=d.balance_bank; if(d.balance_card!=null) user.balance_card=d.balance_card;
+      showMoney(user);
+    }
+  }catch(e){}
+}, 60000);
+})();
+</script>
+</body>
+</html>
