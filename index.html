@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>پولکی</title>
+<meta name="robots" content="index,follow">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fafbfc; --card:#ffffff; --line:#e8ecf1; --text:#111827; --muted:#6b7280;
+  --teal:#0f766e; --teal2:#0d9488; --gold:#c9a227; --green:#059669; --red:#dc2626;
+  --shadow:0 10px 40px rgba(15,23,42,.06); --radius:24px;
+  --font:"Vazirmatn",Tahoma,sans-serif;
+}
+html[data-theme="night"]{
+  --bg:#0c1220; --card:#141b2d; --line:#243044; --text:#f3f4f6; --muted:#9ca3af;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:var(--font)}
+button,input,textarea,select{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea,select{outline:none}
+.hidden{display:none!important}
+
+/* LOGIN */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:
+  radial-gradient(ellipse 80% 60% at 20% 20%, rgba(15,118,110,.08), transparent 50%),
+  radial-gradient(ellipse 60% 50% at 90% 80%, rgba(201,162,39,.07), transparent 45%),
+  var(--bg)}
+.login-card{
+  width:min(400px,100%); background:var(--card); border:1px solid var(--line);
+  border-radius:28px; padding:32px 26px; box-shadow:var(--shadow); animation:up .5s ease
+}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.logo{
+  width:52px;height:52px;border-radius:16px;margin:0 auto 14px;
+  background:linear-gradient(145deg,var(--teal2),var(--teal));
+  display:grid;place-items:center;font-weight:800;color:#fff;font-size:20px;
+  box-shadow:0 10px 24px rgba(15,118,110,.25)
+}
+.login-card h1{margin:0;text-align:center;font-size:1.5rem;font-weight:800;letter-spacing:-.02em}
+.sub{margin:8px 0 20px;text-align:center;color:var(--muted);font-size:13px;line-height:1.75}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600}
+.field input,.field textarea,.field select{
+  width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--line);
+  background:var(--bg); transition:border-color .2s,box-shadow .2s
+}
+.field input:focus,.field textarea:focus,.field select:focus{
+  border-color:rgba(15,118,110,.45); box-shadow:0 0 0 3px rgba(15,118,110,.1)
+}
+.btn-main{
+  width:100%;padding:14px;border-radius:14px;font-weight:800;margin-top:6px;
+  background:linear-gradient(135deg,var(--teal2),var(--teal));color:#fff;
+  box-shadow:0 12px 28px rgba(15,118,110,.22); transition:transform .15s
+}
+.btn-main:active{transform:scale(.98)}
+.login-err{min-height:18px;margin-top:8px;text-align:center;font-size:12px;color:var(--red)}
+
+#welcome{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.45);backdrop-filter:blur(8px)}
+#welcome.show{display:flex}
+.welcome-text{font-size:clamp(1.5rem,6vw,2.4rem);font-weight:800;color:#fff;animation:up .6s ease}
+
+#app{display:none;min-height:100vh;padding-bottom:96px}
+#app.show{display:block}
+
+.topbar{
+  position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;
+  padding:14px 18px; background:rgba(250,251,252,.88); backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line)
+}
+html[data-theme="night"] .topbar{background:rgba(12,18,32,.88)}
+.brand{font-weight:800;display:flex;gap:10px;align-items:center;font-size:15px}
+.brand i{
+  width:34px;height:34px;border-radius:11px;
+  background:linear-gradient(145deg,var(--teal2),var(--teal));
+  display:grid;place-items:center;color:#fff;font-style:normal;font-size:14px
+}
+.icon-btn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+
+/* balance */
+.hero{padding:28px 18px 8px;text-align:center}
+.bal-card{
+  background:var(--card); border:1px solid var(--line); border-radius:28px;
+  padding:26px 22px 22px; box-shadow:var(--shadow); position:relative; overflow:hidden;
+  animation:up .45s ease
+}
+.bal-card::before{
+  content:""; position:absolute; top:0; right:24px; left:24px; height:3px;
+  border-radius:0 0 4px 4px; background:linear-gradient(90deg,var(--gold),#e8d48b,var(--gold))
+}
+.bal-label{font-size:13px;color:var(--muted);font-weight:600}
+.bal-amount{font-size:clamp(2.1rem,8vw,2.9rem);font-weight:800;margin-top:8px;letter-spacing:-.03em;color:var(--text)}
+.bal-unit{font-size:12px;color:var(--muted);margin-top:2px}
+.card-pill{
+  display:inline-flex; margin-top:14px; padding:7px 14px; border-radius:999px;
+  background:var(--bg); border:1px solid var(--line); font-size:12px; color:var(--muted);
+  font-family:ui-monospace,monospace
+}
+.card-pill b{color:var(--gold); font-weight:700; margin-right:6px}
+
+/* quick actions */
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:18px 18px 6px}
+.act{
+  background:var(--card); border:1px solid var(--line); border-radius:18px;
+  padding:16px 8px; text-align:center; transition:transform .15s,box-shadow .15s
+}
+.act:active{transform:scale(.97)}
+.act .ic{
+  width:42px;height:42px;margin:0 auto 8px;border-radius:14px;
+  display:grid;place-items:center;font-size:18px;
+  background:rgba(15,118,110,.08); color:var(--teal)
+}
+.act span{display:block;font-size:12px;font-weight:700;color:var(--muted)}
+
+.section{padding:16px 18px 20px}
+.section-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.section-h h2{margin:0;font-size:1rem;font-weight:800}
+.rx-item{
+  background:var(--card); border:1px solid var(--line); border-radius:16px;
+  padding:14px; margin-bottom:10px; animation:up .35s ease both
+}
+.rx-item .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.badge{font-size:11px;font-weight:700;padding:4px 9px;border-radius:8px}
+.badge.in{background:rgba(5,150,105,.1);color:var(--green)}
+.badge.out{background:rgba(220,38,38,.08);color:var(--red)}
+.meta{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.65}
+.empty{text-align:center;color:var(--muted);padding:32px 12px;font-size:13px}
+
+/* bottom nav */
+.bottom{
+  position:fixed;bottom:0;left:0;right:0;z-index:40;
+  display:grid;grid-template-columns:repeat(5,1fr);gap:2px;
+  padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.92); border-top:1px solid var(--line); backdrop-filter:blur(12px)
+}
+html[data-theme="night"] .bottom{background:rgba(12,18,32,.92)}
+.bottom button{
+  padding:8px 2px; border-radius:12px; font-size:10px; font-weight:700;
+  color:var(--muted); display:flex; flex-direction:column; align-items:center; gap:3px;
+  position:relative
+}
+.bottom button.active{color:var(--teal)}
+.bottom button.active::after{
+  content:""; position:absolute; top:2px; width:16px; height:3px; border-radius:99px; background:var(--teal)
+}
+.bottom .ic{font-size:16px}
+
+/* sheets */
+.sheet-bg{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:rgba(15,23,42,.35);padding:12px}
+.sheet-bg.open{display:flex}
+.sheet{
+  width:min(440px,100%); max-height:90vh; overflow:auto; border-radius:24px; padding:20px;
+  background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow); animation:up .28s ease
+}
+.sheet h3{margin:0 0 8px;font-size:1.1rem}
+.hint{font-size:12px;color:var(--muted);line-height:1.7;margin:0 0 12px}
+.persian-amount{margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:rgba(15,118,110,.06);border:1px solid rgba(15,118,110,.12);font-size:13px;color:var(--teal)}
+.btn-teal{width:100%;padding:13px;border-radius:14px;font-weight:800;background:linear-gradient(135deg,var(--teal2),var(--teal));color:#fff;margin-top:6px}
+.btn-ghost{width:100%;padding:11px;border-radius:12px;margin-top:8px;border:1px solid var(--line);color:var(--muted);font-weight:600}
+.recipient-box{display:none;margin-bottom:10px;padding:12px;border-radius:14px;border:1px solid rgba(14,165,233,.2);background:rgba(14,165,233,.06)}
+.recipient-box.show{display:block}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--teal);color:#fff;padding:11px 16px;border-radius:14px;font-size:12px;font-weight:600;opacity:0;transition:.3s;z-index:80;max-width:92%;text-align:center;pointer-events:none}
+.toast.show{opacity:1}
+
+/* KARTO */
+#karto{display:none;position:fixed;inset:0;z-index:60;background:#0c1220;color:#e8eef7;flex-direction:column;overflow:auto}
+#karto.open{display:flex}
+.k-top{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.08);background:#0f172a;position:sticky;top:0;z-index:2}
+.k-top .back{padding:8px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);font-size:13px;font-weight:700}
+.k-body{padding:20px 16px 100px;max-width:480px;margin:0 auto;width:100%}
+.health-wrap{display:flex;flex-direction:column;align-items:center;padding:18px 0 10px}
+.health-circle{width:168px;height:168px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:conic-gradient(var(--hc,#14b8a6) calc(var(--hp,100)*1%), rgba(255,255,255,.08) 0);position:relative}
+.health-circle::before{content:"";position:absolute;inset:14px;border-radius:50%;background:#0f172a}
+.health-circle span{position:relative;z-index:1;font-size:1.85rem;font-weight:800}
+.health-label{margin-top:12px;font-size:13px;color:#94a3b8}
+.k-alerts{background:rgba(201,162,39,.1);border:1px solid rgba(201,162,39,.25);border-radius:16px;padding:12px;margin:14px 0;font-size:13px;line-height:1.75;color:#fde68a}
+.k-alerts:empty{display:none}
+.k-nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:18px}
+.k-nav button{padding:14px 8px;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:#141b2d;font-weight:700;font-size:12px;line-height:1.5}
+.k-nav button .ic{display:block;font-size:18px;margin-bottom:6px}
+.k-info{margin-top:16px;background:#141b2d;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:12px;font-size:13px;line-height:1.8;color:#cbd5e1}
+.k-panel{display:none;margin-top:16px;background:#141b2d;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px}
+.k-panel.show{display:block}
+.k-panel h4{margin:0 0 10px;font-size:14px}
+.k-panel .field label{color:#94a3b8}
+.k-panel .field input,.k-panel .field textarea,.k-panel .field select{background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.1);color:#e8eef7}
+.check{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px;color:#cbd5e1}
+.check input{width:18px;height:18px}
+</style>
+</head>
+<body>
+<div id="login">
+  <div class="login-card">
+    <div class="logo">پ</div>
+    <h1>پولکی</h1>
+    <p class="sub">مدیریت موجودی و انتقال · کاربردی و ساده</p>
+    <div class="field"><label>نام کاربری</label><input id="regName" maxlength="40" placeholder="یکتا باشد"></div>
+    <div class="field"><label>ایمیل</label><input id="regEmail" type="email" placeholder="name@email.com"></div>
+    <button class="btn-main" id="btnEnter" type="button">ورود</button>
+    <div class="login-err" id="loginErr"></div>
+  </div>
+</div>
+
+<div id="welcome"><div class="welcome-text">به پولکی خوش آمدی</div></div>
+
+<div id="app">
+  <div class="topbar">
+    <div class="brand"><i>پ</i> پولکی</div>
+    <button class="icon-btn" id="btnSettings" type="button">⚙️</button>
+  </div>
+
+  <div class="hero">
+    <div class="bal-card">
+      <div class="bal-label">موجودی</div>
+      <div class="bal-amount" id="balanceView">۰</div>
+      <div class="bal-unit">تومان</div>
+      <div class="card-pill">کارت <b id="myCard">—</b></div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="act" id="quickRecv" type="button"><div class="ic">↓</div><span>دریافت</span></button>
+    <button class="act" id="quickPay" type="button"><div class="ic">↑</div><span>پرداخت</span></button>
+    <button class="act" id="quickRx" type="button"><div class="ic">≡</div><span>قبض‌ها</span></button>
+  </div>
+
+  <div class="section">
+    <div class="section-h"><h2>آخرین تراکنش‌ها</h2></div>
+    <div id="rxList"></div>
+  </div>
+
+  <nav class="bottom">
+    <button type="button" id="navRx" class="active"><span class="ic">🧾</span>قبض</button>
+    <button type="button" id="navRecv"><span class="ic">📥</span>دریافت</button>
+    <button type="button" id="navPay"><span class="ic">💸</span>پرداخت</button>
+    <button type="button" id="navKarto"><span class="ic">🚗</span>کارتو</button>
+    <button type="button" id="navSet"><span class="ic">⚙️</span>تنظیمات</button>
+  </nav>
+</div>
+
+<div class="sheet-bg" id="setSheet">
+  <div class="sheet">
+    <h3>تنظیمات</h3>
+    <div class="field"><label>تم</label>
+      <select id="themeSelect"><option value="day">روز</option><option value="night">شب</option></select>
+    </div>
+    <p class="hint" id="setUser">—</p>
+    <button class="btn-teal" id="btnLogout" type="button" style="background:linear-gradient(135deg,#f87171,#dc2626)">خروج از حساب</button>
+    <button class="btn-ghost" data-close="setSheet" type="button">بستن</button>
+  </div>
+</div>
+
+<div class="sheet-bg" id="recvSheet">
+  <div class="sheet">
+    <h3>دریافت</h3>
+    <p class="hint">مبالغ غیرعادی بررسی می‌شود. موجودی روی سرور ذخیره می‌ماند.</p>
+    <div class="field"><label>مبلغ (تومان)</label><input id="recvAmount" inputmode="numeric"></div>
+    <div class="persian-amount" id="recvPersian">مبلغ را وارد کنید</div>
+    <div class="field"><label>دلیل</label><textarea id="recvReason" maxlength="200" placeholder="هدیه، حقوق، فروش..."></textarea></div>
+    <button class="btn-teal" id="btnRecv" type="button">دریافت</button>
+    <button class="btn-ghost" data-close="recvSheet" type="button">انصراف</button>
+  </div>
+</div>
+
+<div class="sheet-bg" id="paySheet">
+  <div class="sheet">
+    <h3>پرداخت</h3>
+    <p class="hint">سقف روزانه ۵۰ میلیون تومان. بیشتر نیاز به شبا دارد.</p>
+    <div class="field"><label>کارت گیرنده</label><input id="payCard" inputmode="numeric" maxlength="19"></div>
+    <div class="recipient-box" id="payRecipient"><div id="payName" style="font-weight:800;color:#0ea5e9"></div><div id="payCardShow" class="meta"></div></div>
+    <div class="field"><label>مبلغ</label><input id="payAmount" inputmode="numeric"></div>
+    <div class="persian-amount" id="payPersian">مبلغ را وارد کنید</div>
+    <div class="field"><label>دلیل</label><textarea id="payReason" maxlength="200"></textarea></div>
+    <div class="field hidden" id="shabaField"><label>شبا</label><input id="payShaba" placeholder="IR... حداقل ۲۴ رقم"></div>
+    <button class="btn-teal" id="btnPay" type="button">ارسال</button>
+    <button class="btn-ghost" data-close="paySheet" type="button">انصراف</button>
+  </div>
+</div>
+
+<div id="karto">
+  <div class="k-top">
+    <button class="back" id="kartoBack" type="button">← پولکی</button>
+    <div style="font-weight:800">کارتو</div>
+    <div style="width:64px"></div>
+  </div>
+  <div class="k-body">
+    <div class="health-wrap">
+      <div class="health-circle" id="healthCircle" style="--hp:100;--hc:#14b8a6"><span id="healthPct">۱۰۰٪</span></div>
+      <div class="health-label">سلامت خودرو · برای جزئیات لمس کنید</div>
+    </div>
+    <div class="k-alerts" id="kAlerts"></div>
+    <div class="k-info" id="kSummary">هنوز اطلاعات خودرو ثبت نشده.</div>
+    <div class="k-nav">
+      <button type="button" data-kp="service"><span class="ic">🛠️</span>تعویض دوره‌ای</button>
+      <button type="button" data-kp="odo"><span class="ic">🛣️</span>مقدار کارکرد</button>
+      <button type="button" data-kp="model"><span class="ic">🚘</span>مدل و قیمت</button>
+    </div>
+    <div class="k-panel" id="kp-service">
+      <h4>تعویض دوره‌ای</h4>
+      <div class="field"><label>نوع / مدل روغن</label><input id="oilType" placeholder="مثلاً 10W40 بهران"></div>
+      <div class="field"><label>کیلومتر تعویض</label><input id="oilKm" inputmode="numeric"></div>
+      <label class="check"><input type="checkbox" id="fOil"> فیلتر روغن تعویض شد</label>
+      <label class="check"><input type="checkbox" id="fCabin"> فیلتر کابین تعویض شد</label>
+      <div class="field"><label>تعویضی‌های دیگر</label><textarea id="oilOther" placeholder="لنت، شمع، تسمه..."></textarea></div>
+      <button class="btn-teal" id="btnService" type="button">ثبت سرویس</button>
+    </div>
+    <div class="k-panel" id="kp-odo">
+      <h4>مقدار کارکرد</h4>
+      <p class="hint" style="color:#94a3b8">کیلومترشمار را وارد کنید یا با GPS فاصله جلسه را جمع بزنید.</p>
+      <div class="field"><label>کیلومترشمار فعلی</label><input id="odoInput" inputmode="numeric"></div>
+      <button class="btn-teal" id="btnOdo" type="button">ذخیره کارکرد</button>
+      <button class="btn-ghost" id="btnTrack" type="button" style="color:#e2e8f0;border-color:rgba(255,255,255,.15)">شروع ردیابی مسیر (GPS)</button>
+      <p class="hint" id="trackStatus" style="color:#94a3b8;margin-top:8px"></p>
+    </div>
+    <div class="k-panel" id="kp-model">
+      <h4>مدل و قیمت</h4>
+      <div class="field"><label>نام و مدل</label><input id="carModel" placeholder="مثلاً پژو ۲۰۶ تیپ ۲"></div>
+      <div class="field"><label>سال</label><input id="carYear" inputmode="numeric" placeholder="۱۴۰۱"></div>
+      <div class="field"><label>دنده</label><select id="carTr"><option value="دنده‌ای">دنده‌ای</option><option value="اتومات">اتومات</option></select></div>
+      <button class="btn-teal" id="btnModel" type="button">تحلیل مدل و قیمت</button>
+      <div class="k-info" id="modelResult" style="margin-top:12px;display:none"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var SB_URL='https://pbwvjcfdxuirdgzqhscb.supabase.co';
+var SB_KEY='sb_publishable_9fastc6I3YWMAD2VTL0oig_mpGT9kH6';
+
+var ONES=['','یک','دو','سه','چهار','پنج','شش','هفت','هشت','نه','ده','یازده','دوازده','سیزده','چهارده','پانزده','شانزده','هفده','هجده','نوزده'];
+var TENS=['','','بیست','سی','چهل','پنجاه','شصت','هفتاد','هشتاد','نود'];
+var HUNDS=['','صد','دویست','سیصد','چهارصد','پانصد','ششصد','هفتصد','هشتصد','نهصد'];
+function three(n){n=n%1000;if(!n)return '';var h=Math.floor(n/100),t=Math.floor((n%100)/10),o=n%10,p=[];if(h)p.push(HUNDS[h]);if(t===1)p.push(ONES[10+o]);else{if(t)p.push(TENS[t]);if(o)p.push(ONES[o]);}return p.join(' و ');}
+function numFa(n){n=Math.floor(Math.abs(+n||0));if(!n)return 'صفر تومان';var s=['','هزار','میلیون','میلیارد'],p=[],i=0;while(n>0&&i<s.length){var c=n%1000;if(c)p.unshift(three(c)+(s[i]?' '+s[i]:''));n=Math.floor(n/1000);i++;}return p.join(' و ')+' تومان';}
+function fmt(n){return String(Math.floor(+n||0)).replace(/\B(?=(\d{3})+(?!\d))/g,'٬');}
+function dig(s){return String(s||'').replace(/\D/g,'');}
+function fmtCard(d){d=dig(d).slice(0,16);return d.replace(/(\d{4})(?=\d)/g,'$1-');}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2800);}
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
+function faDate(iso){try{return new Date(iso).toLocaleString('fa-IR',{dateStyle:'medium',timeStyle:'short'});}catch(e){return iso;}}
+function faNum(n){return String(n).replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d];});}
+function headers(){return {'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'};}
+async function rpc(name,args){
+  var res=await fetch(SB_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:headers(),body:JSON.stringify(args||{})});
+  var text=await res.text(); var data;
+  try{data=text?JSON.parse(text):null;}catch(e){data={ok:false,error:text||('HTTP '+res.status)};}
+  if(!res.ok&&data&&!data.error) data={ok:false,error:data.message||data.hint||('خطا '+res.status)};
+  return data;
+}
+function sessionGet(){try{return JSON.parse(localStorage.getItem('polki_sid')||'null');}catch(e){return null;}}
+function sessionSet(u){if(u)localStorage.setItem('polki_sid',JSON.stringify({id:u.id,name:u.name,email:u.email,card:u.card}));else localStorage.removeItem('polki_sid');}
+
+var user=null, car=null;
+(function(){
+  var th=localStorage.getItem('polki_theme')||'day';
+  document.documentElement.setAttribute('data-theme', th==='night'?'night':'day');
+  document.getElementById('themeSelect').value=th==='night'?'night':'day';
+})();
+document.getElementById('themeSelect').onchange=function(){
+  var v=this.value; document.documentElement.setAttribute('data-theme', v==='night'?'night':'day');
+  localStorage.setItem('polki_theme', v);
+};
+function openSheet(id){document.getElementById(id).classList.add('open');}
+function closeSheet(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('[data-close]').forEach(function(b){b.onclick=function(){closeSheet(b.getAttribute('data-close'));};});
+
+function showUser(u){
+  user=u;
+  document.getElementById('balanceView').textContent=fmt(u.balance);
+  document.getElementById('myCard').textContent=fmtCard(u.card);
+  document.getElementById('setUser').textContent=u.name+' · '+u.email;
+}
+async function loadRx(){
+  if(!user) return;
+  var data=await rpc('polki_receipts',{p_user_id:user.id,p_limit:50});
+  var list=Array.isArray(data)?data:[];
+  var box=document.getElementById('rxList');
+  if(!list.length){box.innerHTML='<div class="empty">هنوز تراکنشی ثبت نشده است.</div>';return;}
+  box.innerHTML=list.map(function(r){
+    var inn=r.type==='in';
+    return '<div class="rx-item"><div class="row"><span class="badge '+(inn?'in':'out')+'">'+(inn?'واریز':'برداشت')+'</span><b style="color:'+(inn?'#059669':'#dc2626')+'">'+(inn?'+':'-')+fmt(r.amount)+'</b></div><div class="meta">'+faDate(r.created_at)+(r.peer?' · '+esc(r.peer):'')+'</div>'+(r.reason?'<div class="meta">'+esc(r.reason)+'</div>':'')+'</div>';
+  }).join('');
+}
+function enterApp(first,u){
+  showUser(u); sessionSet(u);
+  document.getElementById('login').classList.add('hidden');
+  if(first){
+    document.getElementById('welcome').classList.add('show');
+    setTimeout(function(){document.getElementById('welcome').classList.remove('show');document.getElementById('app').classList.add('show');loadRx();},1600);
+  } else { document.getElementById('app').classList.add('show'); loadRx(); }
+}
+document.getElementById('btnEnter').onclick=async function(){
+  var name=document.getElementById('regName').value.trim();
+  var email=document.getElementById('regEmail').value.trim().toLowerCase();
+  var err=document.getElementById('loginErr'); err.textContent='';
+  if(name.length<2){err.textContent='نام معتبر و یکتا وارد کنید';return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent='ایمیل معتبر وارد کنید';return;}
+  this.disabled=true;
+  try{
+    var data=await rpc('polki_login',{p_name:name,p_email:email});
+    if(!data||!data.ok){err.textContent=(data&&data.error)||'خطا';return;}
+    enterApp(true,data.user);
+  }catch(e){err.textContent='اتصال برقرار نشد';}
+  finally{this.disabled=false;}
+};
+(async function(){
+  var s=sessionGet(); if(!s||!s.id) return;
+  try{ var data=await rpc('polki_me',{p_user_id:s.id}); if(data&&data.ok&&data.user) enterApp(false,data.user); }catch(e){}
+})();
+
+function setNav(id){
+  ['navRx','navRecv','navPay','navKarto','navSet'].forEach(function(x){
+    document.getElementById(x).classList.toggle('active', x===id);
+  });
+}
+document.getElementById('btnSettings').onclick=document.getElementById('navSet').onclick=function(){setNav('navSet');openSheet('setSheet');};
+document.getElementById('btnLogout').onclick=function(){sessionSet(null);user=null;document.getElementById('app').classList.remove('show');document.getElementById('login').classList.remove('hidden');closeSheet('setSheet');};
+document.getElementById('navRx').onclick=document.getElementById('quickRx').onclick=function(){setNav('navRx');loadRx();window.scrollTo({top:0,behavior:'smooth'});};
+document.getElementById('navRecv').onclick=document.getElementById('quickRecv').onclick=function(){setNav('navRecv');document.getElementById('recvAmount').value='';document.getElementById('recvReason').value='';document.getElementById('recvPersian').textContent='مبلغ را وارد کنید';openSheet('recvSheet');};
+document.getElementById('navPay').onclick=document.getElementById('quickPay').onclick=function(){setNav('navPay');document.getElementById('payCard').value='';document.getElementById('payAmount').value='';document.getElementById('payReason').value='';document.getElementById('payShaba').value='';document.getElementById('shabaField').classList.add('hidden');document.getElementById('payRecipient').classList.remove('show');document.getElementById('payPersian').textContent='مبلغ را وارد کنید';openSheet('paySheet');};
+
+document.getElementById('recvAmount').oninput=function(){var n=dig(this.value);this.value=n;var v=+n||0;document.getElementById('recvPersian').textContent=v?numFa(v):'مبلغ را وارد کنید';};
+document.getElementById('payAmount').oninput=function(){var n=dig(this.value);this.value=n;var v=+n||0;document.getElementById('payPersian').textContent=v?numFa(v):'مبلغ را وارد کنید';};
+document.getElementById('payCard').oninput=async function(){
+  var d=dig(this.value).slice(0,16);this.value=fmtCard(d); var box=document.getElementById('payRecipient');
+  if(d.length!==16){box.classList.remove('show');return;}
+  var data=await rpc('polki_lookup_card',{p_card:d});
+  document.getElementById('payName').textContent=(data&&data.ok)?data.name:'کاربر یافت نشد';
+  document.getElementById('payCardShow').textContent=fmtCard(d); box.classList.add('show');
+};
+document.getElementById('btnRecv').onclick=async function(){
+  if(!user) return;
+  var amount=+dig(document.getElementById('recvAmount').value)||0; var reason=document.getElementById('recvReason').value.trim();
+  if(amount<=0){toast('مبلغ را وارد کنید');return;} if(!reason){toast('دلیل را بنویسید');return;}
+  this.disabled=true;
+  try{
+    var data=await rpc('polki_receive',{p_user_id:user.id,p_amount:amount,p_reason:reason});
+    if(!data||!data.ok){toast((data&&data.error)||'رد شد');return;}
+    user.balance=data.balance; showUser(user); closeSheet('recvSheet'); toast('مبلغ '+fmt(amount)+' تومان واریز شد'); loadRx();
+  }catch(e){toast('خطای شبکه');} finally{this.disabled=false;}
+};
+document.getElementById('btnPay').onclick=async function(){
+  if(!user) return;
+  var card=dig(document.getElementById('payCard').value); var amount=+dig(document.getElementById('payAmount').value)||0;
+  var reason=document.getElementById('payReason').value.trim(); var shaba=document.getElementById('payShaba').value.trim();
+  if(card.length!==16){toast('کارت ۱۶ رقمی');return;} if(amount<=0){toast('مبلغ');return;} if(!reason){toast('دلیل');return;}
+  this.disabled=true;
+  try{
+    var payload={p_from_id:user.id,p_to_card:card,p_amount:amount,p_reason:reason}; if(shaba) payload.p_shaba=shaba;
+    var data=await rpc('polki_pay',payload);
+    if(data&&data.need_shaba){document.getElementById('shabaField').classList.remove('hidden');toast(data.error||'نیاز به شبا');return;}
+    if(!data||!data.ok){toast((data&&data.error)||'خطا');return;}
+    user.balance=data.balance; showUser(user); closeSheet('paySheet'); toast('پرداخت به '+(data.to_name||'گیرنده')+' انجام شد'); loadRx();
+  }catch(e){toast('خطای شبکه');} finally{this.disabled=false;}
+};
+
+function openKarto(){setNav('navKarto');document.getElementById('karto').classList.add('open');loadCar();}
+function closeKarto(){document.getElementById('karto').classList.remove('open');stopTrack();}
+document.getElementById('navKarto').onclick=openKarto;
+document.getElementById('kartoBack').onclick=closeKarto;
+function renderCar(){
+  var h=car&&car.health!=null?+car.health:100;
+  var col=h>=75?'#14b8a6':(h>=45?'#fbbf24':'#ef4444');
+  var circle=document.getElementById('healthCircle');
+  circle.style.setProperty('--hp', h); circle.style.setProperty('--hc', col);
+  document.getElementById('healthPct').textContent=faNum(h)+'٪';
+  var alerts=[];
+  if(car){
+    if(car.next_oil_5!=null && car.odometer>=car.next_oil_5) alerts.push('⏰ موعد تعویض روغن (۵٬۰۰۰) رسیده: '+fmt(car.next_oil_5));
+    if(car.next_oil_7!=null && car.odometer>=car.next_oil_7) alerts.push('⚠️ بازه ۷٬۰۰۰ رد شده ('+fmt(car.next_oil_7)+')');
+    if(car.next_oil_8!=null && car.odometer>=car.next_oil_8) alerts.push('🚨 بازه ۸٬۰۰۰ رد شده ('+fmt(car.next_oil_8)+')');
+    if(car.next_oil_5!=null && car.odometer<car.next_oil_5) alerts.push('روغن بعدی ۵هزار: '+fmt(car.next_oil_5)+' · ۷هزار: '+fmt(car.next_oil_7)+' · ۸هزار: '+fmt(car.next_oil_8));
+  }
+  document.getElementById('kAlerts').innerHTML=alerts.map(function(a){return '<div>'+a+'</div>';}).join('');
+  var sum=document.getElementById('kSummary');
+  if(!car||!car.brand_model) sum.textContent='هنوز مدل خودرو ثبت نشده. از «مدل و قیمت» شروع کنید.';
+  else sum.innerHTML='<b>'+esc(car.brand_model)+'</b>'+(car.year?' · سال '+faNum(car.year):'')+' · '+esc(car.transmission||'')+'<br>'+esc(car.engine_info||'')+'<br>تخمین قیمت: <b style="color:#fbbf24">'+fmt(car.price_estimate)+' تومان</b><br>کارکرد: <b>'+fmt(car.odometer)+' کیلومتر</b>'+(car.oil_type?'<br>آخرین روغن: '+esc(car.oil_type)+(car.last_oil_km!=null?' در '+fmt(car.last_oil_km):''):'');
+}
+document.getElementById('healthCircle').onclick=function(){if(!car){toast('اول اطلاعات خودرو را ثبت کنید');return;} alert((car.health_notes||'وضعیت پایدار')+'\n\nسلامت: '+car.health+'٪');};
+async function loadCar(){if(!user)return; var data=await rpc('polki_car_get',{p_user_id:user.id}); car=(data&&data.exists&&data.car)?data.car:null; renderCar();}
+document.querySelectorAll('[data-kp]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-kp');['service','odo','model'].forEach(function(k){document.getElementById('kp-'+k).classList.toggle('show',k===id);});};});
+document.getElementById('btnModel').onclick=async function(){
+  if(!user)return; var model=document.getElementById('carModel').value.trim(); var year=+dig(document.getElementById('carYear').value)||null; var tr=document.getElementById('carTr').value;
+  this.disabled=true;
+  try{ var data=await rpc('polki_car_set_model',{p_user_id:user.id,p_brand_model:model,p_year:year,p_transmission:tr});
+    if(!data||!data.ok){toast((data&&data.error)||'خطا');return;}
+    var box=document.getElementById('modelResult'); box.style.display='block';
+    box.innerHTML='موتور/گیربکس: <b>'+esc(data.engine_info)+'</b><br>تخمین قیمت: <b style="color:#fbbf24">'+fmt(data.price_estimate)+' تومان</b>';
+    toast('مدل ذخیره شد'); loadCar();
+  }catch(e){toast('خطای شبکه');} finally{this.disabled=false;}
+};
+document.getElementById('btnOdo').onclick=async function(){
+  if(!user)return; var km=+dig(document.getElementById('odoInput').value); if(!km&&km!==0){toast('کیلومتر را وارد کنید');return;}
+  this.disabled=true;
+  try{ var data=await rpc('polki_car_set_odometer',{p_user_id:user.id,p_km:km}); if(!data||!data.ok){toast((data&&data.error)||'خطا');return;} car=data.car; renderCar(); toast('کارکرد ذخیره شد'); }
+  catch(e){toast('خطای شبکه');} finally{this.disabled=false;}
+};
+document.getElementById('btnService').onclick=async function(){
+  if(!user)return;
+  var oil=document.getElementById('oilType').value.trim(); var km=+dig(document.getElementById('oilKm').value);
+  var fo=document.getElementById('fOil').checked; var fc=document.getElementById('fCabin').checked; var other=document.getElementById('oilOther').value.trim();
+  this.disabled=true;
+  try{ var data=await rpc('polki_car_service',{p_user_id:user.id,p_oil_type:oil,p_km:km,p_filter_oil:fo,p_filter_cabin:fc,p_other:other});
+    if(!data||!data.ok){toast((data&&data.error)||'خطا');return;} car=data.car; renderCar(); toast('سرویس ثبت شد'); }
+  catch(e){toast('خطای شبکه');} finally{this.disabled=false;}
+};
+var watchId=null, lastPos=null, trackMeters=0;
+function haversine(a,b){var R=6371000,toR=Math.PI/180;var dLat=(b.lat-a.lat)*toR,dLon=(b.lon-a.lon)*toR;var la1=a.lat*toR,la2=b.lat*toR;var h=Math.sin(dLat/2)**2+Math.cos(la1)*Math.cos(la2)*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+function stopTrack(){if(watchId!=null&&navigator.geolocation)navigator.geolocation.clearWatch(watchId);watchId=null;lastPos=null;document.getElementById('btnTrack').textContent='شروع ردیابی مسیر (GPS)';}
+document.getElementById('btnTrack').onclick=function(){
+  if(!navigator.geolocation){toast('GPS در دسترس نیست');return;}
+  if(watchId!=null){stopTrack(); var addKm=Math.round(trackMeters/1000); document.getElementById('trackStatus').textContent=addKm?('تقریباً '+fmt(addKm)+' کیلومتر در این جلسه'):'ردیابی متوقف شد.'; if(addKm>0){var cur=car&&car.odometer?+car.odometer:0; document.getElementById('odoInput').value=String(cur+addKm);} trackMeters=0; return;}
+  trackMeters=0; lastPos=null; document.getElementById('trackStatus').textContent='در حال ردیابی...'; this.textContent='توقف ردیابی';
+  watchId=navigator.geolocation.watchPosition(function(pos){var p={lat:pos.coords.latitude,lon:pos.coords.longitude}; if(lastPos) trackMeters+=haversine(lastPos,p); lastPos=p; document.getElementById('trackStatus').textContent='مسافت این جلسه: حدود '+fmt(Math.round(trackMeters/1000))+' کیلومتر';}, function(){toast('دسترسی موقعیت رد شد');stopTrack();},{enableHighAccuracy:true,maximumAge:3000});
+};
+})();
+</script>
+</body>
+</html>
